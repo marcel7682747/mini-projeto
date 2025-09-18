@@ -1,0 +1,193 @@
+const readline = require('readline');
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout
+});
+//  ======Arrays de estudantes======
+const estudantes = [
+  { nome: 'ana', idade: 18, nota: [8.0, 7.5, 4.0] },
+  { nome: 'carlos', idade: 17, nota: [5.0, 8.5, 0.5] },
+  { nome: 'mario', idade: 19, nota: [7.0, 9.5, 10.0] },
+  { nome: 'jairo', idade: 18, nota: [6.0, 8.0, 7.0] },
+  { nome: 'matheus', idade: 18, nota: [7.0, 8.0, 9.5] },
+];
+// === Funções auxiliares ===
+function calcularMedia(notas) {
+  return notas.reduce((acc, n) => acc + n, 0) / notas.length;
+}
+
+function MediaTurma() {
+  if (estudantes.length === 0) return 0;
+  const medias = estudantes.map(e => calcularMedia(e.nota));
+  return medias.reduce((acc, m) => acc + m, 0) / medias.length;
+}
+
+function MelhorEstudante() {
+  if (estudantes.length === 0) return null;
+  return estudantes.reduce((melhor, atual) =>
+    calcularMedia(atual.nota) > calcularMedia(melhor.nota) ? atual : melhor
+  );
+}
+// === cadastro ===
+function CadastrarEstudante(nome, idade, notas) {
+  if (!nome.trim() || !isNaN(nome)) {
+    console.log("Nome inválido!");
+    return main();
+  }
+
+  idade = parseInt(idade);
+  if (isNaN(idade) || idade <= 0) {
+    console.log("Idade inválida!");
+    return main();
+  }
+
+  if (notas.some(n => isNaN(n) || n < 0 || n > 10)) {
+    console.log("Notas inválidas! As notas devem ser números entre 0 e 10.");
+    return main();
+  }
+
+  estudantes.push({ nome, idade, nota: notas });
+  console.log("Estudante cadastrado com sucesso!");
+  main();
+}
+// === Listagem ===
+function ListarEstudantes() {
+  if (estudantes.length === 0) {
+    console.log("Nenhum estudante encontrado.");
+    return main();
+  }
+
+  console.log("\nLista de estudantes:");
+  estudantes.forEach((e, i) => {
+    console.log(`${i + 1}. ${e.nome} - Idade: ${e.idade} - Notas: ${e.nota.join(", ")} - Média: ${calcularMedia(e.nota).toFixed(2)}`);
+  });
+  main();
+}
+// === Buscar estudantes ===
+function BuscarEstudantes() {
+  rl.question("Digite o nome para buscar: ", (busca) => {
+    const resultado = estudantes.filter(e => e.nome.toLowerCase().includes(busca.toLowerCase()));
+    if (resultado.length === 0) {
+      console.log("Nenhum estudante encontrado.");
+    } else {
+      console.log("\nResultado da busca:");
+      resultado.forEach(e => {
+        console.log(`${e.nome} | Idade: ${e.idade} | Média: ${calcularMedia(e.nota).toFixed(2)}`);
+      });
+    }
+    main();
+  });
+}
+// === Remover estudantes ===
+function RemoverEstudante() {
+  if (estudantes.length === 0) {
+    console.log("Nenhum estudante para remover.");
+    return main();
+  }
+
+  console.log("\nLista de estudantes:");
+  estudantes.forEach((e, i) => {
+    console.log(`${i + 1}. ${e.nome} - Idade: ${e.idade}`);
+  });
+
+  rl.question("Digite o número do estudante para remover: ", (input) => {
+    const indice = parseInt(input) - 1;
+
+    if (isNaN(indice) || indice < 0 || indice >= estudantes.length) {
+      console.log("Estudante inválido.");
+    } else {
+      console.log(`Removendo ${estudantes[indice].nome}...`);
+      estudantes.splice(indice, 1);
+      console.log("Estudante removido com sucesso.");
+    }
+    main();
+  });
+}
+// === Relatórios ===
+function relatorios() {
+  console.log("\nRelatórios:");
+
+  const aprovados = estudantes.filter(e => calcularMedia(e.nota) >= 7);
+  const recuperacao = estudantes.filter(e => calcularMedia(e.nota) >= 5 && calcularMedia(e.nota) < 7);
+  const reprovados = estudantes.filter(e => calcularMedia(e.nota) < 5);
+
+  console.log("\nAprovados:");
+  if (aprovados.length === 0) {
+    console.log("Nenhum aprovado.");
+  } else {
+    aprovados.forEach(e => console.log(`- ${e.nome} (${calcularMedia(e.nota).toFixed(2)})`));
+  }
+
+  console.log("\nRecuperação:");
+  if (recuperacao.length === 0) {
+    console.log("Nenhum estudante em recuperação.");
+  } else {
+    recuperacao.forEach(e => console.log(`- ${e.nome} (${calcularMedia(e.nota).toFixed(2)})`));
+  }
+
+  console.log("\nReprovados:");
+  if (reprovados.length === 0) {
+    console.log("Nenhum reprovado.");
+  } else {
+    reprovados.forEach(e => console.log(`- ${e.nome} (${calcularMedia(e.nota).toFixed(2)})`));
+  }
+
+  console.log(`\nMédia geral da turma: ${MediaTurma().toFixed(2)}`);
+
+  const melhor = MelhorEstudante();
+  if (melhor) {
+    console.log(`Melhor estudante: ${melhor.nome} (${calcularMedia(melhor.nota).toFixed(2)})`);
+  }
+
+  main();
+}
+// === Menu ===
+function menu() {
+  console.log("\n--- Gerenciador de Estudantes ---");
+  console.log("1. Cadastrar estudante");
+  console.log("2. Listar estudantes");
+  console.log("3. Buscar estudante");
+  console.log("4. Remover estudante");
+  console.log("5. Relatórios");
+  console.log("6. Sair");
+}
+
+function main() {
+  menu();
+  rl.question("Escolha uma opção: ", (opcao) => {
+    switch (opcao) {
+      case "1":
+        rl.question("Nome: ", (nome) => {
+          rl.question("Idade: ", (idade) => {
+            rl.question("Notas (separadas por vírgula): ", (entrada) => {
+              const notas = entrada.split(",").map(n => parseFloat(n.trim()));
+              CadastrarEstudante(nome, idade, notas);
+            });
+          });
+        });
+        break;
+      case "2":
+        ListarEstudantes();
+        break;
+      case "3":
+        BuscarEstudantes();
+        break;
+      case "4":
+        RemoverEstudante();
+        break;
+      case "5":
+        relatorios();
+        break;
+      case "6":
+        console.log("Obrigado por utilizar o sistema!");
+        rl.close();
+        break;
+      default:
+        console.log("Opção inválida!");
+        main();
+        break;
+    }
+  });
+}
+
+main();
